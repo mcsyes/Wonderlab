@@ -13,3 +13,5 @@ This page lists every piece of feedback from testers. It updates itself automati
 ## All feedback (newest first)
 
 No feedback yet.
+
+Close a feedback item on GitHub once it's dealt with, and it shows as **Done** here.
