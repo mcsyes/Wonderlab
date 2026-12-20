@@ -4,10 +4,10 @@ Animated answers to kids’ how, why and what questions, for ages 3 to 16: 86 qu
 
 ## Try it
 
-- **Web app (any phone, tablet or computer):** https://mcsyes.github.io/wonderlab/
+- **Web app (any phone, tablet or computer):** https://mcsyes.github.io/Wonderlab/
   - Android: open in Chrome and tap **Install** (or ⋮ menu > **Add to Home screen**).
   - iPhone or iPad: open in Safari, tap **Share > Add to Home Screen**.
-- **Android test app:** download **WonderLab-testing.apk** from the [testing release](https://github.com/mcsyes/wonderlab/releases/tag/testing) on the phone, open it and allow installing when asked.
+- **Android test app:** download **WonderLab-testing.apk** from the [testing release](https://github.com/mcsyes/Wonderlab/releases/tag/testing) on the phone, open it and allow installing when asked.
 
 ## What's here
 
