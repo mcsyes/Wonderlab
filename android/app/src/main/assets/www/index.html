@@ -110,7 +110,7 @@ button.tag{border:0;cursor:pointer}
     <div class="hist" id="hist"></div>
     <div class="quiz" id="quiz"></div>
     <button class="big" id="nextq">Next question</button>
-    <p style="margin:12px 0 0"><button class="link" id="report" type="button" hidden>Report this question</button></p>
+    <p style="margin:12px 0 0;display:flex;gap:18px;flex-wrap:wrap"><button class="link" id="fbopen" type="button">Send feedback</button><button class="link" id="report" type="button" hidden>Report this question</button></p>
   </div>
 </section>
 </main>
@@ -204,8 +204,57 @@ footer{padding:10px 0 40px;font-size:14px;color:var(--ink);font-weight:700}
   <div class="story" id="story"></div>
   <div class="grid" id="grid"></div>
 </section>
-<footer class="wrap">86 animated questions about the world around us, in 12 topics. Made for curious kids aged 3 to 16.</footer>
+<footer class="wrap">86 animated questions about the world around us, in 12 topics. Made for curious kids aged 3 to 16. <button class="link" id="fbopen2" type="button">Send feedback</button></footer>
 
+
+<style>
+#fb{border:3px solid var(--line);border-radius:24px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink)}
+#fb::backdrop{background:rgba(29,29,53,.55)}
+#fbf{padding:20px;display:grid;gap:12px}
+#fb h2{font-size:30px}
+#fb p{margin:0}
+#fb input,#fb select,#fb textarea{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft);color:var(--ink);width:100%}
+#fbans{max-width:140px}
+#fb fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+#fb legend{font-weight:800;margin-bottom:6px}
+#fb .chip{position:relative}
+#fb .chip input{position:absolute;opacity:0;width:1px;height:1px}
+#fb .chip span{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700}
+#fb .chip input:checked+span{background:var(--ink);color:var(--card)}
+#fb .chip input:focus-visible+span{outline:4px solid #1e88e5;outline-offset:2px}
+#fb label.f{display:grid;gap:6px;font-weight:800}
+.fbbtns{display:flex;flex-wrap:wrap;gap:8px}
+.fbbtns a,.fbbtns button{border:3px solid var(--line);border-radius:14px;padding:8px 16px;min-height:48px;font-weight:800;background:var(--soft);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.fbbtns a{background:var(--hot);color:#fff;border-color:var(--hot)}
+#fbmsg,#fbgerr{font-weight:800;color:var(--hot)}
+#fbbody:not([hidden]){display:grid;gap:12px}
+#fbgate[hidden],#fbbody[hidden]{display:none}
+</style>
+<dialog id="fb" aria-labelledby="fbh">
+<form id="fbf">
+  <h2 id="fbh">Send feedback</h2>
+  <div id="fbgate">
+    <p style="margin-bottom:10px">For grown-ups: what is <b id="fbq"></b>?</p>
+    <div class="fbbtns"><input id="fbans" inputmode="numeric" autocomplete="off" aria-label="Answer"><button type="button" id="fbgo">Continue</button><button type="button" class="fbx">Close</button></div>
+    <p id="fbgerr" aria-live="polite"></p>
+  </div>
+  <div id="fbbody" hidden>
+    <p id="fbabout" style="font-weight:800"></p>
+    <fieldset><legend>How was it?</legend>
+      <label class="chip"><input type="radio" name="fbr" value="Loved it"><span>Loved it</span></label>
+      <label class="chip"><input type="radio" name="fbr" value="Good"><span>Good</span></label>
+      <label class="chip"><input type="radio" name="fbr" value="Confusing"><span>Confusing</span></label>
+      <label class="chip"><input type="radio" name="fbr" value="Something broke"><span>Something broke</span></label>
+    </fieldset>
+    <label class="f">Child’s age (optional)<select id="fbage"><option value="">Choose</option></select></label>
+    <label class="f">What did you notice?<textarea id="fbtext" rows="4" maxlength="1500" placeholder="What worked, what didn’t, questions your child asked that aren’t here yet…"></textarea></label>
+    <div class="fbbtns"><a id="fbgh" target="_blank" rel="noopener">Post on GitHub</a><a id="fbmail" hidden>Send by email</a><button type="button" id="fbcopy">Copy message</button><button type="button" class="fbx">Close</button></div>
+    <p id="fbmsg" aria-live="polite"></p>
+    <p class="small" id="fbaddr">“Post on GitHub” opens Wonder Lab’s feedback form on GitHub with your answers filled in. It needs a free GitHub account, and what you post there is public. No account? Use “Copy message” and send it to the person who shared Wonder Lab with you.</p>
+    <p class="small">Please don’t include a child’s full name or other personal details.</p>
+  </div>
+</form>
+</dialog>
 <script src="community.js"></script>
 <script>
 {
@@ -2130,6 +2179,30 @@ C.use('dictation').then(d=>{if(!d)return;DICT=d;$('mic').hidden=false;d.onPartia
 try{SAMPLE=await C.use('sample')}catch(e){}if(!SAMPLE)$('askmsg').textContent='Asking new questions works when this page is open in Claude.'})();
 ideas();
 
+
+/* ---------- Feedback for testers ---------- */
+const FEEDBACK_EMAIL='';
+let fbA=0,fbB=0;
+const fbDev=()=>{const u=navigator.userAgent;return (/Android/.test(u)?'Android':/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPhone/iPad':'Computer')+`, screen ${screen.width}×${screen.height}`};
+const fbDay=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function fbText(){const r=document.querySelector('input[name=fbr]:checked')?.value||'not given',plat=window.AndroidTTS?'Android app':window.claude?.use?'Claude':'Web app';
+return `Wonder Lab feedback\n\nQuestion: ${cur.title}\nAge level shown: ${['3–6','7–11','12–16'][age]}\nChild's age: ${$('fbage').value||'not given'}\nRating: ${r}\n\nWhat I noticed:\n${$('fbtext').value.trim()||'(nothing written)'}\n\n${plat} · ${fbDev()} · ${fbDay()}`}
+const FEEDBACK_REPO='https://github.com/mcsyes/Wonderlab';
+function fbUpdate(){const e=encodeURIComponent,r=document.querySelector('input[name=fbr]:checked')?.value||'',plat=window.AndroidTTS?'Android app':window.claude?.use?'Claude':'Web app';
+$('fbgh').href=`${FEEDBACK_REPO}/issues/new?template=feedback.yml&title=${e('Feedback: '+cur.title)}&question=${e(cur.title+' (age level '+['3–6','7–11','12–16'][age]+')')}&rating=${e(r)}&age=${e($('fbage').value)}&notes=${e($('fbtext').value.trim())}&device=${e(plat+' · '+fbDev())}`;
+const m=$('fbmail');if(FEEDBACK_EMAIL){m.hidden=false;m.href=`mailto:${FEEDBACK_EMAIL}?subject=${e('Wonder Lab feedback: '+cur.title)}&body=${e(fbText())}`}else m.hidden=true}
+function fbOpen(){fbA=6+Math.floor(Math.random()*4);fbB=6+Math.floor(Math.random()*4);$('fbq').textContent=`${fbA} × ${fbB}`;$('fbans').value='';$('fbgerr').textContent='';$('fbgate').hidden=false;$('fbbody').hidden=true;$('fbmsg').textContent='';const d=$('fb');try{d.showModal()}catch(e){d.setAttribute('open','')}setTimeout(()=>$('fbans').focus(),50)}
+const fbClose=()=>{const d=$('fb');try{d.close()}catch(e){d.removeAttribute('open')}};
+$('fbage').innerHTML='<option value="">Choose</option>'+Array.from({length:14},(_,i)=>`<option>${i+3}</option>`).join('');
+$('fbf').addEventListener('submit',e=>{e.preventDefault();if(!$('fbgate').hidden)$('fbgo').click()});
+$('fbgo').addEventListener('click',()=>{if(+$('fbans').value===fbA*fbB){$('fbgate').hidden=true;$('fbbody').hidden=false;$('fbabout').textContent='About the question: '+cur.title;fbUpdate()}else $('fbgerr').textContent='Not quite. This part is for grown-ups.'});
+$('fbf').addEventListener('input',fbUpdate);$('fbf').addEventListener('change',fbUpdate);
+document.querySelectorAll('#fb .fbx').forEach(b=>b.addEventListener('click',fbClose));
+$('fbcopy').addEventListener('click',async()=>{const t=fbText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+if(!ok){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+$('fbmsg').textContent=ok?'Copied! Paste it into an email or message to the person who sent you Wonder Lab.':'Couldn’t copy here. Please write it in a message instead.'});
+$('fbgh').addEventListener('click',()=>{fbUpdate();setTimeout(()=>{$('fbmsg').textContent='Thanks! Finish on GitHub by pressing Create.'},300)});
+$('fbopen').addEventListener('click',fbOpen);$('fbopen2').addEventListener('click',fbOpen);
 function start(d){if(d.age!=null)age=d.age;if(d.topic)topic=d.topic;if(d.toys)toys=d.toys;if(d.query){query=d.query;$('find').value=query}if(d.askq)$('askq').value=d.askq;score();
 chips();story();setAge(age);
 const id=location.hash.slice(1)||d.id;open(Q.some(q=>q.id===id)?id:Q[0].id,!(d.t>0));

@@ -9,6 +9,10 @@ Animated answers to kids’ how, why and what questions, for ages 3 to 16: 86 qu
   - iPhone or iPad: open in Safari, tap **Share > Add to Home Screen**.
 - **Android test app:** download **WonderLab-testing.apk** from the [testing release](https://github.com/mcsyes/Wonderlab/releases/tag/testing) on the phone, open it and allow installing when asked.
 
+## Feedback
+
+Testers tap **Send feedback** in the app (a grown-up check comes first), or use the [feedback form](https://github.com/mcsyes/Wonderlab/issues/new?template=feedback.yml). Everything posted is collected on **[FEEDBACK.md](FEEDBACK.md)**, which updates itself.
+
 ## What's here
 
 | Folder | Contents |

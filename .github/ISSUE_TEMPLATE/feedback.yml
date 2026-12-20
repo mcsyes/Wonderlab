@@ -1,0 +1,35 @@
+name: Tester feedback
+description: Tell us what you found while testing Wonder Lab.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing Wonder Lab! This page is **public**, so please don't include a child's name or other personal details.
+  - type: input
+    id: question
+    attributes:
+      label: Which question were you on?
+      placeholder: e.g. Why are leaves green?
+  - type: input
+    id: rating
+    attributes:
+      label: How was it?
+      description: Loved it, Good, Confusing or Something broke
+  - type: input
+    id: age
+    attributes:
+      label: Child's age (optional)
+  - type: textarea
+    id: notes
+    attributes:
+      label: What did you notice?
+      description: What worked, what didn't, and any questions your child asked that aren't in the app yet.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: App and device
+      placeholder: e.g. Android app · Android, screen 412×915

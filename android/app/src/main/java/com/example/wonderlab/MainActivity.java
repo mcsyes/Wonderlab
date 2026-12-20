@@ -1,6 +1,8 @@
 package com.example.wonderlab;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -62,6 +64,24 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
+                // Feedback (behind the grown-up check) opens the email app.
+                if ("mailto".equals(u.getScheme())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_SENDTO, u));
+                    } catch (ActivityNotFoundException e) {
+                        // No email app: the page also offers "Copy message".
+                    }
+                    return true;
+                }
+                // Tester feedback (behind the grown-up check) opens the feedback form in the browser.
+                if (u.toString().startsWith("https://github.com/mcsyes/Wonderlab/issues/")) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                    } catch (ActivityNotFoundException e) {
+                        // No browser: the page also offers "Copy message".
+                    }
+                    return true;
+                }
                 // Stay inside the app: only the bundled pages may open. No outside links for children.
                 return !"file".equals(u.getScheme());
             }

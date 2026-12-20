@@ -1,0 +1,72 @@
+name: Update feedback page
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/feedback-page.yml']
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: feedback-page
+  cancel-in-progress: false
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build FEEDBACK.md from feedback issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const {owner, repo} = context.repo;
+            try { await github.rest.issues.createLabel({owner, repo, name: 'feedback', color: 'ffd23f', description: 'Tester feedback'}); } catch (e) {}
+            const all = await github.paginate(github.rest.issues.listForRepo, {owner, repo, state: 'all', per_page: 100});
+            const items = all.filter(i => !i.pull_request && ((i.labels || []).some(l => (l.name || l) === 'feedback') || /^feedback\b/i.test(i.title || '')));
+            for (const i of items) {
+              if (!(i.labels || []).some(l => (l.name || l) === 'feedback')) {
+                try { await github.rest.issues.addLabels({owner, repo, issue_number: i.number, labels: ['feedback']}); } catch (e) {}
+              }
+            }
+            const field = (body, label) => {
+              const m = (body || '').match(new RegExp('###\\s*' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^\\n]*\\n+([\\s\\S]*?)(?=\\n###|$)'));
+              const v = m ? m[1].trim() : '';
+              return v === '_No response_' ? '' : v;
+            };
+            const cell = s => (s || '').replace(/\|/g, '\\|').replace(/\s*\n+\s*/g, ' ').trim() || '–';
+            const rows = items.sort((a, b) => b.number - a.number).map(i => ({
+              n: i.number, url: i.html_url, date: i.created_at.slice(0, 10), state: i.state,
+              q: field(i.body, 'Which question were you on?') || i.title.replace(/^feedback:\s*/i, ''),
+              rating: field(i.body, 'How was it?'), age: field(i.body, "Child's age (optional)"),
+              notes: field(i.body, 'What did you notice?') || (i.body || '').slice(0, 300),
+              device: field(i.body, 'App and device'), comments: i.comments
+            }));
+            const count = r => rows.filter(x => x.rating.toLowerCase() === r.toLowerCase()).length;
+            const open = rows.filter(r => r.state === 'open').length;
+            let md = `# Wonder Lab tester feedback\n\n`;
+            md += `This page lists every piece of feedback from testers. It updates itself automatically whenever feedback is posted or changed.\n\n`;
+            md += `**Give feedback:** tap **Send feedback** in the app, or use the [feedback form](https://github.com/${owner}/${repo}/issues/new?template=feedback.yml).\n\n`;
+            md += `## Summary\n\n| Total | Open | Loved it | Good | Confusing | Something broke |\n|---|---|---|---|---|---|\n`;
+            md += `| ${rows.length} | ${open} | ${count('Loved it')} | ${count('Good')} | ${count('Confusing')} | ${count('Something broke')} |\n\n`;
+            md += `## All feedback (newest first)\n\n`;
+            if (!rows.length) md += `No feedback yet.\n`;
+            else {
+              md += `| # | Date | Question | Rating | Child's age | What they noticed | Device | Status |\n|---|---|---|---|---|---|---|---|\n`;
+              for (const r of rows) md += `| [#${r.n}](${r.url}) | ${r.date} | ${cell(r.q)} | ${cell(r.rating)} | ${cell(r.age)} | ${cell(r.notes)}${r.comments ? ` (${r.comments} repl${r.comments === 1 ? 'y' : 'ies'})` : ''} | ${cell(r.device)} | ${r.state === 'open' ? 'Open' : 'Done'} |\n`;
+            }
+            md += `\nClose a feedback item on GitHub once it's dealt with, and it shows as **Done** here.\n`;
+            fs.writeFileSync('FEEDBACK.md', md);
+      - name: Save the page
+        run: |
+          if git diff --quiet -- FEEDBACK.md && git ls-files --error-unmatch FEEDBACK.md >/dev/null 2>&1; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add FEEDBACK.md
+          git commit -m "Update feedback page"
+          git pull --rebase --autostash origin main
+          git push

@@ -1,5 +1,5 @@
 // Wonder Lab offline support: keeps every file on the device after the first visit.
-const CACHE = 'wonderlab-v2';
+const CACHE = 'wonderlab-v3';
 const FILES = ['./', 'index.html', 'community.js', 'manifest.webmanifest',
   'fonts/baloo-2-latin-600-normal.woff2', 'fonts/baloo-2-latin-800-normal.woff2',
   'fonts/nunito-latin-400-normal.woff2', 'fonts/nunito-latin-700-normal.woff2', 'fonts/nunito-latin-800-normal.woff2',
