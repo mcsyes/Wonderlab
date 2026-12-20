@@ -1,0 +1,43 @@
+name: Build Android test app
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android 16 SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Build test APK
+        run: gradle -p android assembleDebug --no-daemon
+      - name: Name the file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk WonderLab-testing.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WonderLab-testing-apk
+          path: WonderLab-testing.apk
+      - name: Publish to the "testing" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: testing
+          name: Wonder Lab test build
+          prerelease: true
+          make_latest: false
+          body: |
+            Test build of Wonder Lab for Android phones and tablets (Android 8.0 or newer).
+            Download WonderLab-testing.apk on the phone, open it, and allow installing from this source when asked.
+            Built from commit ${{ github.sha }}.
+          files: WonderLab-testing.apk

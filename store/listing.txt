@@ -1,0 +1,38 @@
+GOOGLE PLAY STORE LISTING TEXT (copy and paste into Play Console > Grow > Store presence > Main store listing)
+
+App name (30 characters max):
+Wonder Lab: How & Why for Kids
+
+Short description (80 characters max):
+Animated answers to kids’ how, why and what questions, for ages 3 to 16.
+
+Full description (4,000 characters max):
+Why are leaves green? Why don’t satellites fall down? How do computers count with 0s and 1s?
+
+Wonder Lab answers the questions curious kids ask every day, with a short animation for every answer. Each animation plays step by step, and children can pause, go back or drag along it at their own pace.
+
+86 ANIMATED QUESTIONS IN 12 TOPICS
+Science, Geography, Maths, Engineering, My Body, Space, Flora & Fauna, English, Countries, Vehicles, Seasons, and Computers & Coding.
+
+THREE AGE LEVELS
+Pick Ages 3–6, 7–11 or 12–16. The same animation comes with an explanation written for that age, from simple words for little ones to the real science for teens.
+
+TRY IT SLIDERS
+Many questions have a slider that changes the animation: make a block heavy enough to sink, choose a storm’s distance and count the seconds to the thunder, launch a cannonball fast enough to orbit the Earth, or give a wheel more corners until the ride is smooth.
+
+READ TO ME
+Little ones who can’t read yet can tap Read to me to hear every step spoken aloud.
+
+LEARN HOW IT ALL STARTED
+Every topic has its big ideas and a timeline of how people discovered them. Every question has a “How we found out” note, from Archimedes to Ada Lovelace.
+
+QUIZ STARS
+A quick quiz after each question earns a star. Kids can watch their stars add up.
+
+SAFE AND PRIVATE
+No ads. No in-app purchases. No accounts. No internet needed. The app collects no personal information.
+
+Category: Education
+Tags (choose up to 5 in Play Console): Education, Kids, Science, Learning, Reference
+Contact email: [your contact email]
+Privacy policy URL: [the web address where you put privacy-policy.html]
