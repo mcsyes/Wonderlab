@@ -21,4 +21,4 @@ Testers tap **Send feedback** in the app (a grown-up check comes first), or use 
 | `android/` | Android Studio project for Google Play (see `android/PLAY_STORE_GUIDE.md`). Every change here builds a fresh test APK automatically. |
 | `store/` | Google Play icon, feature graphic, screenshots, listing text and privacy policy. |
 
-Fonts: Baloo 2 and Nunito, under the SIL Open Font License 1.1.
+Fonts: Baloo 2 and Nunito, under the SIL Open Font License 1.1. World map data: Natural Earth (public domain), via the world-atlas package.
